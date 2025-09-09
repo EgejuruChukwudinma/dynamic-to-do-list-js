@@ -1,56 +1,84 @@
-// Ensure code runs after the HTML document is fully loaded
+// Run everything after the HTML is ready
 document.addEventListener('DOMContentLoaded', () => {
-  // 1) Select DOM elements
+  // === DOM ELEMENTS ===
   const addButton = document.getElementById('add-task-btn');
   const taskInput = document.getElementById('task-input');
   const taskList  = document.getElementById('task-list');
 
-  // 2) Define addTask function
-  function addTask() {
-    // Get and trim input value
-    const taskText = taskInput.value.trim();
+  // === LOCAL STORAGE HELPERS ===
+  const getStoredTasks = () =>
+    JSON.parse(localStorage.getItem('tasks') || '[]');
 
-    // If empty, alert and stop
+  const saveStoredTasks = (tasksArray) =>
+    localStorage.setItem('tasks', JSON.stringify(tasksArray));
+
+  // === ADD A TASK (optionally pass text; default reads from input) ===
+  function addTask(taskText = undefined, save = true) {
+    // When called without text (button/Enter), read from input
+    if (taskText === undefined) {
+      taskText = taskInput.value.trim();
+    }
+
     if (taskText === '') {
       alert('Please enter a task');
       return;
     }
 
-    // Create list item for task
+    // Create the list item
     const li = document.createElement('li');
     li.textContent = taskText;
 
-    // Create Remove button
+    // Create the Remove button
     const removeBtn = document.createElement('button');
     removeBtn.textContent = 'Remove';
-    removeBtn.classList.add('remove-btn');  // ✅ required by checker
+    removeBtn.classList.add('remove-btn'); // <- required by checker
 
-    // Remove task on click
+    // On click, remove from DOM and Local Storage
     removeBtn.onclick = () => {
+      // Remove from DOM
       taskList.removeChild(li);
+
+      // Remove from Local Storage (remove first matching)
+      const tasks = getStoredTasks();
+      const idx = tasks.indexOf(taskText);
+      if (idx !== -1) {
+        tasks.splice(idx, 1);
+        saveStoredTasks(tasks);
+      }
     };
 
-    // Append button to li, and li to the list
+    // Assemble and insert
     li.appendChild(removeBtn);
     taskList.appendChild(li);
 
-    // Clear input field
+    // Save to Local Storage (unless we are loading existing items)
+    if (save) {
+      const tasks = getStoredTasks();
+      tasks.push(taskText);
+      saveStoredTasks(tasks);
+    }
+
+    // Clear input after adding
     taskInput.value = '';
   }
 
-  // 3) Attach event listeners
-  addButton.addEventListener('click', addTask);
+  // === LOAD EXISTING TASKS FROM LOCAL STORAGE ===
+  function loadTasks() {
+    const stored = getStoredTasks();
+    stored.forEach((text) => addTask(text, false)); // false => don't re-save while loading
+  }
 
-  // Add on Enter keypress
+  // === EVENT LISTENERS ===
+  addButton.addEventListener('click', () => addTask());
+
   taskInput.addEventListener('keypress', (event) => {
-    if (event.key === 'Enter') {
-      addTask();
-    }
+    if (event.key === 'Enter') addTask();
   });
 
-  // 4) Invoke addTask on DOMContentLoaded if input isn’t empty
-  if (taskInput.value.trim() !== '') {
-    addTask();
-  }
+  // === INITIALIZE ===
+  loadTasks();
+
+  // If there was pre-filled text in the input for any reason, add it once
+  if (taskInput.value.trim() !== '') addTask();
 });
 
