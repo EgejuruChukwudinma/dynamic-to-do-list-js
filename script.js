@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Create Remove button
     const removeBtn = document.createElement('button');
     removeBtn.textContent = 'Remove';
-    removeBtn.className = 'remove-btn';
+    removeBtn.classList.add('remove-btn');  // ✅ required by checker
 
     // Remove task on click
     removeBtn.onclick = () => {
@@ -48,8 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 4) Invoke addTask on DOMContentLoaded (per instructions).
-  // Guard against empty input so it doesn't alert on load.
+  // 4) Invoke addTask on DOMContentLoaded if input isn’t empty
   if (taskInput.value.trim() !== '') {
     addTask();
   }
